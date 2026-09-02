@@ -1,0 +1,8 @@
+[
+{
+  "directory": "C:/Users/johna/OneDrive/Documents/GitHub/disorder-distributions/permutations/cmake-build-debug",
+  "command": "C:\\PROGRA~1\\JETBRA~1\\CLION2~2.1\\bin\\mingw\\bin\\C__~1.EXE -g -std=gnu++26 -fdiagnostics-color=always -fmodules-ts -fmodule-mapper=CMakeFiles\\permutations.dir\\main.cpp.obj.modmap -MD -fdeps-format=p1689r5 -x c++ -o CMakeFiles\\permutations.dir\\main.cpp.obj -c C:\\Users\\johna\\OneDrive\\Documents\\GitHub\\disorder-distributions\\permutations\\main.cpp",
+  "file": "C:/Users/johna/OneDrive/Documents/GitHub/disorder-distributions/permutations/main.cpp",
+  "output": "C:/Users/johna/OneDrive/Documents/GitHub/disorder-distributions/permutations/cmake-build-debug/CMakeFiles/permutations.dir/main.cpp.obj"
+}
+]

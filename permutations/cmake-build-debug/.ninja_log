@@ -1,0 +1,19 @@
+# ninja log v7
+5	242	8100403997154359	CMakeFiles/permutations.dir/main.cpp.obj.ddi	f30202596a9574c9
+242	275	8100403999524957	CMakeFiles/permutations.dir/CXX.dd	d967005023b23938
+242	275	8100403999524957	CMakeFiles/permutations.dir/CXXModules.json	d967005023b23938
+242	275	8100403999524957	CMakeFiles/permutations.dir/main.cpp.obj.modmap	d967005023b23938
+276	1950	8100403999860557	CMakeFiles/permutations.dir/main.cpp.obj	5ef3bc1e98c7e3a
+1950	2078	8100404016602350	permutations.exe	d36b0988fe5673df
+20	327	8100408074799861	CMakeFiles/permutations.dir/main.cpp.obj.ddi	521bb501ee062a84
+328	374	8100408078275805	CMakeFiles/permutations.dir/CXX.dd	d967005023b23938
+328	374	8100408078275805	CMakeFiles/permutations.dir/CXXModules.json	d967005023b23938
+328	374	8100408078275805	CMakeFiles/permutations.dir/main.cpp.obj.modmap	d967005023b23938
+375	2328	8100408078355854	CMakeFiles/permutations.dir/main.cpp.obj	3b3cc553c7f1fe6a
+2329	2469	8100408097888633	permutations.exe	d36b0988fe5673df
+26	296	8100439493222437	CMakeFiles/permutations.dir/main.cpp.obj.ddi	521bb501ee062a84
+296	340	8100439495929356	CMakeFiles/permutations.dir/CXX.dd	d967005023b23938
+296	340	8100439495929356	CMakeFiles/permutations.dir/CXXModules.json	d967005023b23938
+296	340	8100439495929356	CMakeFiles/permutations.dir/main.cpp.obj.modmap	d967005023b23938
+342	2040	8100439496381987	CMakeFiles/permutations.dir/main.cpp.obj	3b3cc553c7f1fe6a
+2040	2175	8100439513362939	permutations.exe	d36b0988fe5673df
