@@ -1,0 +1,38 @@
+import matplotlib.pyplot as plot
+import subprocess
+import os
+import time
+
+working_directory = os.getcwd()
+exe_path = working_directory + "\\permutations\\cmake-build-debug\\permutations.exe"
+
+print("WARNING: This algorithm runs in O(n*n!) time. As a consequence, it will take an obscenely long time to run for any value of n greater than around 12.")
+n = int(input("Choose a nonnegative integer value for n: "))
+exe_output = subprocess.run([exe_path, str(n)], capture_output=True, text=True)
+
+print(exe_output.stderr)
+permutation_data = exe_output.stdout
+print(permutation_data)
+
+permutation_data = permutation_data.split("\n")
+disorder_frequency = {}
+for pair in permutation_data[0].split(", "):
+    k, v = pair.split(": ")
+    k = int(k)
+    v = int(v)
+    disorder_frequency[k] = v
+
+
+inverse_disorder_frequency = {v: k for k, v in disorder_frequency.items()}
+disorder_keys = list(disorder_frequency.keys())
+disorder_values = list(disorder_frequency.values())
+
+num_permutations = int(permutation_data[1].strip("Num. permutations: "))
+total_disorder = int(permutation_data[2].strip("Total disorder: "))
+print(f"Mean disorder: {total_disorder / num_permutations}")
+print(f"Mode disorder: {inverse_disorder_frequency[max(disorder_values)]}")
+
+colors = ["#FFAEC9" if i % 2 == 1 else "#FFF301" for i in range(len(disorder_keys))]
+plot.bar(disorder_keys, disorder_values, color=colors)
+plot.show()
+
