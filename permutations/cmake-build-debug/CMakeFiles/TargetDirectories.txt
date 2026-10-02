@@ -1,3 +1,0 @@
-C:/Users/johna/OneDrive/Documents/GitHub/disorder-distributions/permutations/cmake-build-debug/CMakeFiles/permutations.dir
-C:/Users/johna/OneDrive/Documents/GitHub/disorder-distributions/permutations/cmake-build-debug/CMakeFiles/edit_cache.dir
-C:/Users/johna/OneDrive/Documents/GitHub/disorder-distributions/permutations/cmake-build-debug/CMakeFiles/rebuild_cache.dir

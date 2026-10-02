@@ -4,7 +4,7 @@ import os
 import time
 
 working_directory = os.getcwd()
-exe_path = working_directory + "\\permutations\\cmake-build-debug\\permutations.exe"
+exe_path = working_directory + "\\permutations\\permutations.exe"
 
 print("WARNING: This algorithm runs in O(n*n!) time. As a consequence, it will take an obscenely long time to run for any value of n greater than around 12.")
 n = int(input("Choose a nonnegative integer value for n: "))
