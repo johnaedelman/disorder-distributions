@@ -21,17 +21,96 @@ Satisfied if there exists a j in [n - 2] that satisfies one of the following:
 2. s(j) > s(j + 1) > s(j + 2)
 """
 
-test_permutation = (5, 4, 3, 2, 1)
-for i in range(len(test_permutation) - 1):
-    if test_permutation[0] < test_permutation[i] < test_permutation[i + 1]:
-        print(f"{i}: P1.1")
-    if test_permutation[0] > test_permutation[i] > test_permutation[i + 1]:
-        print(f"{i}: P1.2")
-    if test_permutation[i] < test_permutation[i + 1] < test_permutation[len(test_permutation) - 1]:
-        print(f"{i}: P1.3")
-    if test_permutation[i] > test_permutation[i + 1] > test_permutation[len(test_permutation) - 1]:
-        print(f"{i}: P1.4")
+import math
+import itertools
+import matplotlib.pyplot as pyplot
 
-for i in range(len(test_permutation) - 1):
-    
+def disorder(perm: tuple) -> int:
+    d = 0
+    for i in range(len(perm) - 1):
+        d += abs(perm[i] - perm[i+1])
+    return d
 
+def swap(t: tuple, i: int, j: int) -> tuple:
+    if i < j:
+        return t[0:i] + (t[j], ) + t[i+1:j] + (t[i], ) + t[j+1:len(t)]
+    elif i > j:
+        return t[0:j] + (t[i],) + t[j + 1:i] + (t[j],) + t[i + 1:len(t)]
+    else:
+        return t
+
+def swap_to_beginning(t: tuple, i: int) -> tuple:
+    return (t[i], ) + t[0:i] + t[i+1:len(t)]
+
+def reverse_chunk(t: tuple, i: int, j:int) -> tuple:
+    if j < i:
+        temp = i
+        i = j
+        j = temp
+    while i < j:
+        t = swap(t, i, j)
+        i += 1
+        j -= 1
+    return t
+
+def get_max_disorder(p: tuple) -> int:
+    return math.floor((len(p) ** 2)/2) - 1
+
+def eliminate_forbidden_patterns(perm: tuple) -> tuple:
+    print(f"\n{perm}")
+    print(disorder(perm))
+    pyplot.plot(tuple(range(1, len(test_perm) + 1)), perm)
+    max_disorder = get_max_disorder(perm)
+    if disorder(perm) == max_disorder:
+        pyplot.title(f"Disorder = {str(disorder(perm))} (maximal)")
+        pyplot.show()
+        return perm
+    else:
+        pyplot.title(f"Disorder = {str(disorder(perm))}")
+        pyplot.show()
+
+    # Detect P1
+    for i in range(len(perm) - 1):
+        if perm[0] < perm[i] < perm[i + 1]:
+            print(f"{i}: P1.1")
+            return eliminate_forbidden_patterns(reverse_chunk(perm, 0, i))
+        if perm[0] > perm[i] > perm[i + 1]:
+            print(f"{i}: P1.2")
+            return eliminate_forbidden_patterns(reverse_chunk(perm, 0, i))
+        if perm[i] < perm[i + 1] < perm[len(perm) - 1]:
+            print(f"{i}: P1.3")
+            return eliminate_forbidden_patterns(reverse_chunk(perm, i + 1, len(perm) - 1))
+        if perm[i] > perm[i + 1] > perm[len(perm) - 1]:
+            print(f"{i}: P1.4")
+            return eliminate_forbidden_patterns(reverse_chunk(perm, i + 1, len(perm) - 1))
+
+    # Detect P2
+    for i in range(len(perm) - 1):
+        for j in range(len(perm) - 1):
+            if j == i or j == i + 1 or j + 1 == i or j + 1 == i + 1:
+                continue
+            k = max(perm[i], perm[i + 1])
+            if perm[j] > k and perm[j + 1] > k:
+                print(f"i={i}, j={j}: P2")
+                return eliminate_forbidden_patterns(reverse_chunk(perm, min(j, i) + 1, max(j, i)))
+
+    # Detect P3
+    for i in range(len(perm) - 2):
+        if perm[i] > perm[i + 1] > perm[i + 2]:
+            print(f"{i}: P3.1")
+            return eliminate_forbidden_patterns(swap_to_beginning(perm, i+1))
+        if perm[i] < perm[i + 1] < perm[i + 2]:
+            print(f"{i}: P3.2")
+            return eliminate_forbidden_patterns(swap_to_beginning(perm, i+1))
+    raise ValueError("No forbidden pattern found and the permutation is not maximally disordered.")
+
+# Eliminate forbidden patterns for every permutation in Sym(n)
+"""
+for permutation in itertools.permutations(tuple(range(1, 5))):
+    print("\n---\n")
+    eliminate_forbidden_patterns(permutation)
+"""
+
+
+test_perm = (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20)
+eliminate_forbidden_patterns(test_perm)
