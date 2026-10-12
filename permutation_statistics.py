@@ -32,7 +32,13 @@ total_disorder = int(permutation_data[2].strip("Total disorder: "))
 print(f"Mean disorder: {total_disorder / num_permutations}")
 print(f"Mode disorder: {inverse_disorder_frequency[max(disorder_values)]}")
 
-colors = ["#FFAEC9" if i % 2 == 1 else "#FFF301" for i in range(len(disorder_keys))]
-plot.bar(disorder_keys, disorder_values, color=colors)
+#colors = ["#FFAEC9" if i % 2 == 1 else "#FFF301" for i in range(len(disorder_keys))]
+colors = ["#000000" if i % 2 == 1 else "#FF8810" for i in range(len(disorder_keys))]
+bars = plot.bar(disorder_keys, disorder_values, color=colors)
+plot.grid(axis="y", alpha=0.6, linestyle=":")
+plot.xlabel("Disorder")
+plot.ylabel("Num. Permutations")
+plot.title(f"Distribution of Permutation Disorder for n={n}")
+#plot.bar_label(bars, padding=-10)
 plot.show()
 
