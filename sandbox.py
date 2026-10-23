@@ -1,6 +1,5 @@
 import math
 
-
 # To factorial number system
 def b10_to_factoradic(decomposable: int, n: int) -> str:
     digits = ""
@@ -49,9 +48,13 @@ print(fact)
 num = factoradic_to_b10("2:1:0")
 print(num)
 perm = factoradic_to_perm(fact)
-print(perm)
-"""
 
+print(perm)
+modes = [1, 1, 3, 5, 7, 11, 17, 21, 27, 33, 41, 49, 57, 65, 75]
+for n in range(1, len(modes) + 1):
+    max_disorder = math.floor((n ** 2)/2) - 1
+    print(f"n: {n}, Max disorder: {max_disorder}, mode: {modes[n-1]}, ratio: {modes[n-1]/max_disorder}")
+"""
 test_range = 15
 
 total = 0
@@ -60,8 +63,6 @@ for n in range(2, test_range):
         total += ((n - i) * i)
     print(f"{n}: {total}")
     print(((total * 2*(n-1))*math.factorial(n-2))/math.factorial(n))
-
-
 
 val = 2
 n = 40
