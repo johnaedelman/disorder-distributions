@@ -1,5 +1,57 @@
 import math
 
+
+# To factorial number system
+def b10_to_factoradic(decomposable: int, n: int) -> str:
+    digits = ""
+    radix = 1
+    if decomposable == 0:
+        digits += "0:"
+    while decomposable != 0:
+        digits = str(decomposable % radix) + ":" + digits
+        decomposable = decomposable // radix
+        radix += 1
+    digits = digits[:len(digits) - 1]
+    while len(digits.split(":")) < n:
+        digits = "0:" + digits
+    return digits
+
+
+# To base 10
+def factoradic_to_b10(to_int: str) -> int:
+    digits_to_proc = to_int.split(":")
+    digits_to_proc = [int(i) for i in digits_to_proc]
+    digits_to_proc.reverse()
+    result = 0
+    for i in range(len(digits_to_proc)):
+        result += digits_to_proc[i] * math.factorial(i)
+    return result
+
+
+# To permutation
+def factoradic_to_perm(factoradic: str) -> tuple:
+    digits_to_proc = factoradic.split(":")
+    digits_to_proc = [int(x) for x in digits_to_proc]
+    print(digits_to_proc)
+    remaining_digits = [i for i in range(len(digits_to_proc))]
+    permutation = [digits_to_proc[0] + 1]
+    remaining_digits.remove(digits_to_proc[0])
+    print(remaining_digits)
+    for i in range(1, len(digits_to_proc)):
+        print(digits_to_proc[i])
+        permutation.append(remaining_digits[digits_to_proc[i]] + 1)
+        remaining_digits.pop(digits_to_proc[i])
+    return tuple(permutation)
+
+
+fact = b10_to_factoradic(6, 4)
+print(fact)
+num = factoradic_to_b10("2:1:0")
+print(num)
+perm = factoradic_to_perm(fact)
+print(perm)
+"""
+
 test_range = 15
 
 total = 0
@@ -9,7 +61,6 @@ for n in range(2, test_range):
     print(f"{n}: {total}")
     print(((total * 2*(n-1))*math.factorial(n-2))/math.factorial(n))
 
-"""
 
 
 val = 2

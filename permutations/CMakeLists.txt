@@ -3,4 +3,5 @@ project(permutations)
 
 set(CMAKE_CXX_STANDARD 26)
 
-add_executable(permutations main.cpp)
+add_executable(permutations
+        main.cpp)
