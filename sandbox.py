@@ -1,3 +1,17 @@
+while True:
+    slime = [int(x) for x in input().split(" ")]
+    print(slime)
+    isMaxHeap = True
+    for i in range(len(slime)):
+        if ((i*2) + 1) < len(slime):
+            if slime[i * 2 + 1] > slime[i]:
+                isMaxHeap = False
+        if ((i * 2) + 2) < len(slime):
+            if slime[i * 2 + 2] > slime[i]:
+                isMaxHeap = False
+    print(isMaxHeap)
+
+"""
 import math
 
 # To factorial number system
@@ -54,7 +68,7 @@ modes = [1, 1, 3, 5, 7, 11, 17, 21, 27, 33, 41, 49, 57, 65, 75]
 for n in range(1, len(modes) + 1):
     max_disorder = math.floor((n ** 2)/2) - 1
     print(f"n: {n}, Max disorder: {max_disorder}, mode: {modes[n-1]}, ratio: {modes[n-1]/max_disorder}")
-"""
+
 test_range = 15
 
 total = 0

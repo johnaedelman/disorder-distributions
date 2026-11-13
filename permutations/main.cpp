@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <generator>
 #include <chrono>
+#include <filesystem>
 #include <format>
 #include <thread>
 #include <future>
@@ -12,6 +13,7 @@
 struct ThreadReturnData {
     unsigned long long count;
     unsigned long long total_disorder;
+    std::unordered_map<int, unsigned long long> disorder_map;
     //int* max_permutation;
     //int* mode_permutation;
 };
@@ -42,13 +44,19 @@ public:
     static ThreadReturnData generate_permutations_threaded(const ThreadArgument &args){
         unsigned long long count = 0;
         unsigned long long total_disorder = 0;
+        std::unordered_map<int, unsigned long long> disorder_map;
+        // Initialize the map with zeroes to avoid having to check if each entry is initialized on each loop iteration
+        for (int i = static_cast<int>(min_disorder(args.n)); i < max_disorder(args.n); i++) {
+            disorder_map[i] = 0;
+        }
         for (const auto& p : generate_permutations(args.current_perm, args.n, args.max)) {
             int disorder = compute_disorder(args.current_perm, args.n);
             count++;
             total_disorder += disorder;
+            disorder_map[disorder] += 1;
         }
         delete[] args.current_perm;
-        return ThreadReturnData(count, total_disorder);
+        return ThreadReturnData(count, total_disorder, disorder_map);
     }
 
     static int compute_disorder(const int* perm, const unsigned int len) {
@@ -115,7 +123,7 @@ public:
     static unsigned long long* partition_symmetric_group(const unsigned int n, const unsigned int num_partitions) {
         unsigned long long fact_n = factorial(n);
         if (fact_n < num_partitions) {
-            throw std::invalid_argument("Cannot partition a symmetric group into more than n! subgroups.");
+            throw std::invalid_argument("Cannot partition a symmetric group into more than n! parts.");
         }
         auto* partitions = new unsigned long long[num_partitions + 1]();
         for (int i = 1; i < num_partitions + 1; i++) {
@@ -135,25 +143,50 @@ public:
         }
         std::cout << std::endl;
     }
+
+    static unsigned int min_disorder(const unsigned int n) {
+        return n - 1;
+    }
+
+    static unsigned int max_disorder(const unsigned int n){
+        return (n*n)/2 - 1; // Integer division behaves as floor function for positive integers
+    }
 };
 
 
 int main(int argc, char* argv[]) {
-    int n = 12;
+
+    if (argc != 2 && argc != 3) {
+        throw std::invalid_argument("Received improper number of arguments!");
+    }
+
+    // Defaults to number of logical processors available to the system
     unsigned int num_threads = std::thread::hardware_concurrency();
+    const unsigned int n = std::stoi(argv[1]);
+    if (n < 2) {
+        throw std::invalid_argument("n must be >= 2");
+    }
+    if (argc == 3) {
+        num_threads = std::stoi(argv[2]);
+    }
+    // Ensures that the partitioning doesn't break things for low values of n
+    if (num_threads > PermutationHandler::factorial(n)) {
+        num_threads = n;
+    }
+
     std::cout << "Spinning up " << num_threads << " threads..." << std::endl;
 
     unsigned long long* partitioned = PermutationHandler::partition_symmetric_group(n, num_threads);
-
     std::vector<std::future<ThreadReturnData>> threads;
     threads.reserve(num_threads);
-
-
     const auto start = std::chrono::system_clock::now();
+
+    // Creates the threads, each of which will execute on one part of the partitioned symmetric group
     for (int i = 0; i < num_threads; i++) {
         int* current_perm = PermutationHandler::b10_to_perm(partitioned[i], n);
         threads.push_back(std::async(std::launch::async, PermutationHandler::generate_permutations_threaded, ThreadArgument(current_perm, n, partitioned[i+1]-partitioned[i])));
     }
+    delete[] partitioned;
 
     std::vector<ThreadReturnData> data_dump;
     data_dump.reserve(num_threads);
@@ -162,57 +195,26 @@ int main(int argc, char* argv[]) {
     }
     unsigned long long count = 0;
     unsigned long long total_disorder = 0;
+    std::unordered_map<int, unsigned long long> disorder_map;
+
+    // Extract data from individual thread data dumps
     for (ThreadReturnData tdata : data_dump) {
         count += tdata.count;
         total_disorder += tdata.total_disorder;
-    }
-
-    std::cout << "Num. permutations: " << count << std::endl;
-    std::cout << "Total disorder: " << total_disorder << std::endl;
-
-
-    delete[] partitioned;
-    const auto end = std::chrono::system_clock::now();
-    const std::chrono::duration<double> elapsed_seconds = end-start;
-    std::cout << "Completed in " << elapsed_seconds << std::endl;
-
-    /*
-
-    if (argc != 2) {
-        throw std::invalid_argument("Received improper number of arguments!");
-    }
-    const unsigned int n = std::stoi(argv[1]);
-    int* data = new int[n];
-    for (int i = 0; i < n; i++) {
-        data[i] = i + 1;
-    }
-    std::unordered_map<int, unsigned long long> permutations;
-    unsigned long long count = 0;
-    unsigned long long total_disorder = 0;
-    int max_disorder = 0;
-    int* max_permutation = new int[n];
-    max_permutation[0] = 0;
-
-    const auto start = std::chrono::system_clock::now();
-    for (const auto& p : PermutationHandler::generate_permutations(data, n)) {
-        int current_disorder = PermutationHandler::compute_disorder(p, n);
-        if (permutations.contains(current_disorder)) {
-            permutations[current_disorder] += 1;
-        } else {
-            permutations[current_disorder] = 1;
+        for (const auto& [key, value] : tdata.disorder_map) {
+            if (disorder_map.contains(key)) {
+                disorder_map[key] += value;
+            } else {
+                disorder_map[key] = value;
+            }
         }
-        if (current_disorder > max_disorder) {
-            max_disorder = current_disorder;
-            std::copy_n(p, n, max_permutation);
-        }
-        count++;
-        total_disorder += current_disorder;
     }
 
+    // Print data
     int iterations = 0;
-    for (const auto& [key, value] : permutations) {
+    for (const auto& [key, value] : disorder_map) {
         std::cout << key << ": " << value;
-        if (iterations < static_cast<long long>(permutations.size()) - 1) {
+        if (iterations < static_cast<long long>(disorder_map.size()) - 1) {
             std::cout << ", ";
         }
         iterations++;
@@ -220,22 +222,9 @@ int main(int argc, char* argv[]) {
     std::cout << std::endl;
     std::cout << "Num. permutations: " << count << std::endl;
     std::cout << "Total disorder: " << total_disorder << std::endl;
-    std::cout << "Maximally disordered permutation: (";
-    for (int i = 0; i < n; i++) {
-        std::cout << max_permutation[i];
-        if (i < n - 1) {
-            std::cout <<", ";
-        }
-    }
-    std::cout << "), disorder " << max_disorder << std::endl;
-    // Commenting out this stuff, as the statistical analysis should be done in Python
-    //std::cout << "Avg. disorder: " << total_disorder / static_cast<double>(count) << std::endl;
-    //std::cout << "Max disorder: " << max_disorder << std::endl;
+
     const auto end = std::chrono::system_clock::now();
     const std::chrono::duration<double> elapsed_seconds = end-start;
     std::cout << "Completed in " << elapsed_seconds << std::endl;
-    delete[] data;
-    data = nullptr;
-    */
     return 0;
 }
