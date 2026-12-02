@@ -1,18 +1,31 @@
-while True:
-    slime = [int(x) for x in input().split(" ")]
-    print(slime)
-    isMaxHeap = True
-    for i in range(len(slime)):
-        if ((i*2) + 1) < len(slime):
-            if slime[i * 2 + 1] > slime[i]:
-                isMaxHeap = False
-        if ((i * 2) + 2) < len(slime):
-            if slime[i * 2 + 2] > slime[i]:
-                isMaxHeap = False
-    print(isMaxHeap)
+import math
+from math import floor
+
+
+def mode(n: int):
+    if n < 8 or int(n) != n:
+        raise Exception("n must be an integer >= 8")
+    n = n - 8
+    return 21 + 6*n + 2*(3*(floor((n+4)/6)**2 + floor(n/6)**2 - floor((n+4)/6) - floor(n/6)) + floor((n+4)/6)*((n+4) % 6) + floor(n/6)*(n % 6))
+
+
+def mean(n: int):
+    return round((n**2 - 1)/3, 3)
+
+
+for i in range(8, 500):
+    mu = mean(i)
+    m = mode(i)
+   # if abs(mu - m) > 1:
+    #    print(f"{i}: {m}, {mu}")
+    if mu == m:
+        print(f"{i}: {m}, {mu}")
+# Interesting sixfold symmetry here. Every sixth term starting at n=12, the mode is 4/3 away from the mean; specifically, it's greater
+# It seems like the mode is actually greater than or equal to the mean for all values of n >= 8 (actually, > 6, but we're sticking to the world of the mode formula here)
+# Another sixfold symmetry. mode=mean at 8, 14, 20, 26... and at 10, 16, 22, 28...
 
 """
-import math
+
 
 # To factorial number system
 def b10_to_factoradic(decomposable: int, n: int) -> str:
